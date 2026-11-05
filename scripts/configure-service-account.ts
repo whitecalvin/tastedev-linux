@@ -80,6 +80,8 @@ async function selectAccount(name: string) {
     previous = await saved();
   if (previous && previous !== name)
     throw Error('서비스 실행 계정이 이미 설정되어 있습니다. 기존 데이터를 보존하기 위해 다른 계정으로 자동 변경하지 않습니다.');
+  // Drop privileges before reading the service account's nvm installation.
+  await exec('/usr/sbin/runuser', ['-u', account.name, '--', '/usr/lib/tastedev-linux/scripts/node-runtime', '--version']);
   await rootDirectory(directory);
   await rootDirectory('/etc/systemd');
   await rootDirectory('/etc/systemd/system');
@@ -130,7 +132,7 @@ async function main() {
         'LINUX_PACKAGED=true',
         'LINUX_STATE_ROOT=' + state,
         'LINUX_AUTH_ROOT=' + state,
-        '/usr/bin/node',
+        process.execPath,
         '/usr/lib/tastedev-linux/scripts/setup-admin.mjs',
         ...(name ? [name] : []),
       ],

@@ -10,10 +10,10 @@ export function execFileSync(binary:string,args:readonly string[]=[],options:Opt
  const stdio:StdioList=typeof options.stdio==='string'||options.stdio===undefined
   ?[options.stdio||'pipe',options.stdio||'pipe',options.stdio||'pipe']:options.stdio.slice(0,3);
  while(stdio.length<3)stdio.push('pipe');
- return rawExecFileSync('/usr/bin/node',[__filename,'--native-lock-supervisor',String(options.timeout||300000),binary,...args],{...options,stdio:[...stdio,adminNativeContext.fd]});
+ return rawExecFileSync(process.execPath,[__filename,'--native-lock-supervisor',String(options.timeout||300000),binary,...args],{...options,stdio:[...stdio,adminNativeContext.fd]});
 }
 export function run(binary:string,args:readonly string[],timeout=300000):string{
- const active=adminNativeContext,command=active?'/usr/bin/node':binary;
+ const active=adminNativeContext,command=active?process.execPath:binary;
  const parameters=active?[__filename,'--native-lock-supervisor',String(timeout),binary,...args]:args;
  const result=childProcess.spawnSync(command,parameters,{
   encoding:'utf8',timeout,maxBuffer:2*1024*1024,stdio:active?['pipe','pipe','pipe',active.fd]:['pipe','pipe','pipe'],

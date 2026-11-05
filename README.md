@@ -4,7 +4,7 @@ Next.js 16 / React 기반 리눅스 서버 관리 콘솔과 Tauri 2 데스크톱
 
 ## 실행
 
-Node.js 22 이상이 필요합니다.
+계정별 nvm의 Node.js 22.23.4 이상(22.x) 또는 24.22.2 이상(24.x)이 필요합니다. 시스템 nodejs 패키지는 필요하지 않습니다.
 
 ```bash
 npm ci
@@ -148,7 +148,7 @@ nginx 운영 블록을 편집할 때 현재 버전을 확인합니다. Certbot�
 
 ## Debian 패키지 배포
 
-개발 소스에서는 `npm run build` 후 `npm run package:deb`으로 `.deb`를 생성합니다. 출력 파일은 `/mnt/data/build/tastedev-linux/tastedev-linux-package-*`의 새 폴더에 보존하며 명령 결과의 `package` 경로로 확인합니다. 최종 검증은 `npm run package:verify -- <출력된 DEB 절대 경로>`로 실행합니다. TypeScript 소스 도구에는 TypeScript 지원 Node 런타임(Node 24 권장)이 필요합니다. TypeScript 기능 없이 빌드된 일부 배포판 Node 22에서는 소스 도구를 직접 실행할 수 없습니다. 설치된 앱의 JavaScript 런타임은 Node.js 22 이상을 사용하며, 의존성의 native 바이너리 때문에 빌드한 CPU 아키텍처용 패키지입니다. 소스의 `.env*`, `.runtime`, 계정, API 키는 패키지에 포함하지 않습니다.
+개발 소스에서는 `npm run build` 후 `npm run package:deb`으로 `.deb`를 생성합니다. 출력 파일은 `/mnt/data/build/tastedev-linux/tastedev-linux-package-*`의 새 폴더에 보존하며 명령 결과의 `package` 경로로 확인합니다. 최종 검증은 `npm run package:verify -- <출력된 DEB 절대 경로>`로 실행합니다. TypeScript 소스 도구에는 TypeScript 지원 Node 런타임(Node 24 권장)이 필요합니다. TypeScript 기능 없이 빌드된 일부 배포판 Node 22에서는 소스 도구를 직접 실행할 수 없습니다. 패키지는 `X-Tastedev-Node-Major`에 빌드 런타임의 메이저 버전을 기록하며 같은 메이저의 계정별 nvm 런타임으로 실행합니다. 네이티브 바이너리 때문에 빌드와 실행의 CPU 아키텍처 및 Node 메이저가 일치해야 합니다. root(관리자 스크립트)와 실제 서비스 계정 양쪽에 해당 nvm 런타임을 먼저 설치하세요. 자세한 절차는 [nvm 패키지 운영 안내](docs/NVM-PACKAGING.ko.md)를 참고하세요. 소스의 `.env*`, `.runtime`, 계정, API 키는 패키지에 포함하지 않습니다.
 
 설치 계정이 확인되지 않았을 때 먼저 실행할 Linux 사용자 이름을 지정합니다. 이미 존재하는 일반 로그인 계정이어야 합니다.
 

@@ -2,6 +2,7 @@ import {jsonRecord,recordField,textField} from './verification/http-json.ts';
 import {hbaTypes,hbaMethods} from '../lib/postgresql-hba.ts';
 import {startupRuntimeFiles,readStartupRuntimeModule} from './startup-runtime-source.ts';
 import {readAdminRuntimeModule} from './admin/runtime-source.mts';
+import {assertNvmPackageContract} from './nvm-package-contract.ts';
 import {buildWorkspace} from './build-workspace.ts';
 import { verifyPackageServer } from './verify-package-server.ts';
 import { adminRuntimeFiles } from './admin/runtime-files.mts';
@@ -36,6 +37,7 @@ try {
   // Extraction adopts the package root's public mode; keep fixture accounts private.
   await chmod(root, 0o700);
   await exec('/usr/bin/dpkg-deb', ['-e', file, path.join(root, 'DEBIAN')]);
+  await assertNvmPackageContract(root,await readFile(path.join(root,'DEBIAN/control'),'utf8'));
   for (const name of ['postinst', 'prerm']) {
     const script = path.join(root, 'DEBIAN', name);
     assert.equal((await lstat(script)).mode & 0o777, 0o755);

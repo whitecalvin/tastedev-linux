@@ -19,7 +19,7 @@ Environment=LINUX_ENABLE_CRON=false
 Environment=LINUX_ENABLE_TERMINAL=false
 Environment=LINUX_ENABLE_AI=false
 EnvironmentFile=-/etc/tastedev-linux/environment
-ExecStart=/usr/bin/node /usr/lib/tastedev-linux/scripts/start-server.mjs
+ExecStart=/usr/lib/tastedev-linux/scripts/node-runtime /usr/lib/tastedev-linux/scripts/start-server.mjs
 Restart=on-failure
 RestartSec=5
 UMask=0077

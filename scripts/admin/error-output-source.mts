@@ -222,7 +222,7 @@ export async function adminEntrypointSource(project=process.cwd()):Promise<strin
 }
 export const adminHelperSourceModules:readonly string[]=['helper-bootstrap','helper-native-exec','helper-error-output','helper-nginx-config','helper-nginx-files','helper-postgresql-files','helper-postgresql-backups','helper-database-backups','helper-runtime','helper-service-operations','helper-dispatch','helper-lock-main','helper-entrypoint'];
 export async function adminHelperSource(project=process.cwd()):Promise<string>{
- let source="#!/usr/bin/node\n// Generated from checked TypeScript helper sources.\n// Install root-owned 0755; never execute a writable checkout through sudo.\n'use strict';\n";
+ let source="#!/usr/lib/tastedev-linux/scripts/node-runtime\n// Generated from checked TypeScript helper sources.\n// Install root-owned 0755; never execute a writable checkout through sudo.\n'use strict';\n";
  for(const compile of [adminBootstrapSource,adminNativeExecSource,adminErrorOutputSource,adminNginxConfigSource,adminNginxFilesSource,adminPostgresqlFilesSource,adminPostgresqlBackupsSource,adminDatabaseBackupsSource,adminHelperRuntimeSource,adminServiceOperationsSource,adminDispatchSource,adminLockMainSource,adminEntrypointSource])source+=await compile(project);
  return source;
 }

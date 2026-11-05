@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 if [ "${1:-}" = configure ]; then
- /usr/bin/node /usr/lib/tastedev-linux/scripts/configure-service-account.mjs --install || {
+ /usr/lib/tastedev-linux/scripts/node-runtime /usr/lib/tastedev-linux/scripts/configure-service-account.mjs --install || {
   result=$?
   [ "$result" -eq 3 ] && exit 0
   exit "$result"

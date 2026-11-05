@@ -1,4 +1,4 @@
-#!/usr/bin/node
+#!/usr/lib/tastedev-linux/scripts/node-runtime
 // Generated from checked TypeScript helper sources.
 // Install root-owned 0755; never execute a writable checkout through sudo.
 'use strict';
@@ -34,7 +34,7 @@ function execFileSync(binary, args = [], options = {}) {
         options.stdio || 'pipe'
     ] : options.stdio.slice(0, 3);
     while(stdio.length < 3)stdio.push('pipe');
-    return rawExecFileSync('/usr/bin/node', [
+    return rawExecFileSync(process.execPath, [
         __filename,
         '--native-lock-supervisor',
         String(options.timeout || 300000),
@@ -49,7 +49,7 @@ function execFileSync(binary, args = [], options = {}) {
     });
 }
 function run(binary, args, timeout = 300000) {
-    const active = adminNativeContext, command = active ? '/usr/bin/node' : binary;
+    const active = adminNativeContext, command = active ? process.execPath : binary;
     const parameters = active ? [
         __filename,
         '--native-lock-supervisor',

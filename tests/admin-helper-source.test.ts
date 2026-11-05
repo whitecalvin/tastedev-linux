@@ -8,13 +8,13 @@ import {verificationWorkDirectory} from '../scripts/verification/work-directory.
 
 test('complete root helper is reproducibly generated from all TypeScript source modules',async()=>{
  await assertAdminHelperCurrent();const first=await adminHelperSource();assert.equal(first,await adminHelperSource());
- assert(first.startsWith('#!/usr/bin/node\n'));assert(!/\b(?:export|import)\s/.test(first));
+ assert(first.startsWith('#!/usr/lib/tastedev-linux/scripts/node-runtime\n'));assert(!/\b(?:export|import)\s/.test(first));
  const root=await verificationWorkDirectory('admin-helper-source-');
  try{
   const directory=join(root,'scripts/admin');await mkdir(directory,{recursive:true});
   for(const module of adminHelperSourceModules)await copyFile(resolve('scripts/admin/'+module+'.mts'),join(directory,module+'.mts'));
   const file=join(directory,'linux-admin');await writeFile(file,first);await assertAdminHelperCurrent(root);
-  const parsed=spawnSync('/usr/bin/node',['--no-experimental-strip-types','--check',file],{encoding:'utf8'});assert.equal(parsed.status,0,parsed.stderr);
+  const parsed=spawnSync(process.execPath,['--no-experimental-strip-types','--check',file],{encoding:'utf8'});assert.equal(parsed.status,0,parsed.stderr);
   const mutations=[first.replace("const BASE = '/var/lib/linux/admin';","const BASE = '/wrong-root';"),first.replace('main().catch((error)','main().catch((changed)'),first+'\nprocess.exitCode=0;\n'];
   for(const changed of mutations){assert.notEqual(changed,first);await writeFile(file,changed);await assert.rejects(assertAdminHelperCurrent(root),/complete TypeScript sources/);}
  }finally{await rm(root,{recursive:true,force:true});}

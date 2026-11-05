@@ -17,7 +17,7 @@ function context():Context|null{
 function descriptors(stdio:StdioOptions|undefined,fd:number):StdioOptions{
  const values=Array.isArray(stdio)?stdio.slice(0,3):[stdio||'pipe',stdio||'pipe',stdio||'pipe'];while(values.length<3)values.push('pipe');return [...values,fd];
 }
-function command(active:Context,binary:string,args:string[],options:{timeout?:number}):[string,string[]]{return ['/usr/bin/node',[active.helper,'--native-lock-supervisor',String(options.timeout||300000),binary,...args]];}
+function command(active:Context,binary:string,args:string[],options:{timeout?:number}):[string,string[]]{return [process.execPath,[active.helper,'--native-lock-supervisor',String(options.timeout||300000),binary,...args]];}
 export function spawn(binary:string,args:string[]=[],options:SpawnOptions={}):ChildProcess&{adminLockSupervised?:boolean}{
  const active=context();if(!active)return nativeSpawn(binary,args,options);const [file,parameters]=command(active,binary,args,options);return Object.assign(nativeSpawn(file,parameters,{...options,shell:false,stdio:descriptors(options.stdio,active.fd)}),{adminLockSupervised:true});
 }

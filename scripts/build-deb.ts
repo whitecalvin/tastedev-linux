@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {nvmPackageDependencies,nvmRuntimeMajor,assertNvmPackageContract} from './nvm-package-contract.ts';
 import {jsonRecord} from './verification/http-json.ts';
 import {hasErrorCode} from '../lib/error-code.ts';
 import {startupRuntimeFiles,readStartupRuntimeModule} from './startup-runtime-source.ts';
@@ -18,8 +19,10 @@ const project=process.cwd(),metadata=jsonRecord(JSON.parse(await readFile('packa
 assert.equal(metadata.name,'tastedev-linux','서버 관리 앱 프로젝트를 확인하세요.');
 assert(typeof metadata.version==='string'&&/^\d+(?:\.\d+)*(?:[-+~][a-zA-Z0-9.+~-]+)?$/.test(metadata.version),'패키지 버전을 확인하세요.');
 const version=metadata.version;
+
 function dependencies(value:unknown):Record<string,unknown>{if(value===undefined)return {};const result=jsonRecord(value);for(const [name,spec] of Object.entries(result))assert(/^(?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*$/i.test(name)&&typeof spec==='string','패키지 의존성을 확인하세요.');return result;}
 const productionDependencies=dependencies(metadata.dependencies);
+const nodeMajor=nvmRuntimeMajor(process.versions.node);
 await assertAdminHelperCurrent(project);
 const root=await mkdtemp(path.join(buildWorkspace,'tastedev-linux-deb-')),app=path.join(root,'usr/lib/tastedev-linux');
 try {
@@ -135,6 +138,7 @@ try {
   for (const dir of ['DEBIAN', 'usr/bin', 'lib/systemd/system']) await mkdir(path.join(root, dir), { recursive: true });
   await copyFile('scripts/bin/tastedev-linux', path.join(root, 'usr/bin/tastedev-linux'));
   await chmod(path.join(root, 'usr/bin/tastedev-linux'), 0o755);
+  await writeFile(path.join(app,'scripts/node-runtime'),(await readFile('packaging/node-runtime','utf8')).replace('nvm use --silent 22',`nvm use --silent ${nodeMajor}`));
   await copyFile('packaging/tastedev-linux.service', path.join(root, 'lib/systemd/system/tastedev-linux.service'));
   for (const file of ['postinst', 'prerm']) {
     await copyFile('packaging/' + file, path.join(root, 'DEBIAN', file));
@@ -142,7 +146,7 @@ try {
   }
   await writeFile(
     path.join(root, 'DEBIAN/control'),
-    `Package: tastedev-linux\nVersion: ${version}\nArchitecture: ${architecture}\nMaintainer: GXSOFT\nDepends: nodejs (>= 22), adduser, util-linux, bubblewrap, init-system-helpers\nSection: admin\nPriority: optional\nDescription: Linux server management web console\n GUI for package configuration, services, logs, backups and terminal.\n`,
+    `Package: tastedev-linux\nVersion: ${version}\nArchitecture: ${architecture}\nMaintainer: GXSOFT\nDepends: ${nvmPackageDependencies}\nX-Tastedev-Node-Major: ${nodeMajor}\nSection: admin\nPriority: optional\nDescription: Linux server management web console\n GUI for package configuration, services, logs, backups and terminal.\n`,
   );
   async function normalize(dir:string):Promise<void> {
     await chmod(dir, 0o755);
@@ -155,12 +159,14 @@ try {
   await normalize(root);
   for (const name of [
     'usr/bin/tastedev-linux',
+    'usr/lib/tastedev-linux/scripts/node-runtime',
     'usr/lib/tastedev-linux/node_modules/.bin/next',
     'usr/lib/tastedev-linux/scripts/admin/linux-admin',
     'DEBIAN/postinst',
     'DEBIAN/prerm',
   ])
     await chmod(path.join(root, name), 0o755);
+  await assertNvmPackageContract(root,await readFile(path.join(root,'DEBIAN/control'),'utf8'));
   const out = await mkdtemp(path.join(buildWorkspace,'tastedev-linux-package-'));
   const file = path.join(out, `tastedev-linux_${version}_${architecture}.deb`);
   await exec('/usr/bin/dpkg-deb', ['--root-owner-group', '--build', root, file]);

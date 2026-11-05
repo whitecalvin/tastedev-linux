@@ -1,0 +1,3 @@
+/packaging/* text eol=lf
+/scripts/bin/* text eol=lf
+/scripts/admin/linux-admin text eol=lf

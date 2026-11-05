@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { execFile, spawn,type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { promisify } from 'node:util';
 const exec = promisify(execFile);
+const NODE_LAUNCHER='/usr/lib/tastedev-linux/scripts/node-runtime';
 const packaged = process.env.LINUX_PACKAGED === 'true';
 export const HELPER = packaged ? '/usr/lib/tastedev-linux/scripts/admin/linux-admin' : '/usr/local/libexec/linux-admin';
 const actions = new Set(helperActions);
@@ -17,13 +18,13 @@ export function helperStatus(): HelperStatus {
   try {
     let runtime;
     try {
-      runtime = lstatSync('/usr/bin/node');
+      runtime = lstatSync(NODE_LAUNCHER);
     } catch {
       return {
         ready: false,
         path: HELPER,
         reason:
-          '관리자 helper 실행에는 시스템 Node.js(/usr/bin/node)가 필요합니다. 서버 관리자가 먼저 설치해야 합니다.',
+          '전용 관리자 helper가 설치되지 않았습니다.',
         sudoPermission: 'unchecked',
       };
     }
@@ -37,10 +38,10 @@ export function helperStatus(): HelperStatus {
       return {
         ready: false,
         path: HELPER,
-        reason: '시스템 Node.js는 root 소유의 실행 파일이며 일반 사용자가 수정할 수 없어야 합니다.',
+        reason: '전용 helper와 부모 경로는 root 소유이며 일반 사용자가 수정할 수 없어야 합니다.',
         sudoPermission: 'unchecked',
       };
-    for (const name of packaged
+    for (const name of [...new Set([...['/usr','/usr/lib','/usr/lib/tastedev-linux','/usr/lib/tastedev-linux/scripts',NODE_LAUNCHER], ...(packaged
       ? [
           '/usr',
           '/usr/lib',
@@ -49,9 +50,9 @@ export function helperStatus(): HelperStatus {
           '/usr/lib/tastedev-linux/scripts/admin',
           HELPER,
         ]
-      : ['/usr', '/usr/local', '/usr/local/libexec', HELPER]) {
+      : ['/usr', '/usr/local', '/usr/local/libexec', HELPER])])]) {
       const stat = lstatSync(name),
-        file = name === HELPER;
+        file = name === HELPER || name === NODE_LAUNCHER;
       if (
         stat.isSymbolicLink() ||
         stat.uid !== 0 ||
